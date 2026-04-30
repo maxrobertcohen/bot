@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediCore Technologies</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:    #0066cc;
+      --blue-dk: #004d99;
+      --teal:    #00bcd4;
+      --light:   #f0f6ff;
+      --text:    #1a2340;
+      --muted:   #5a6a82;
+      --white:   #ffffff;
+    }
+
+    body { font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text); }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%; height: 68px;
+      background: var(--white);
+      box-shadow: 0 2px 12px rgba(0,0,0,.08);
+    }
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .logo-icon {
+      width: 36px; height: 36px; background: var(--blue); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon svg { fill: var(--white); width: 22px; }
+    .logo-text { font-size: 1.25rem; font-weight: 700; color: var(--blue); letter-spacing: -.3px; }
+    .logo-text span { color: var(--teal); }
+    nav ul { list-style: none; display: flex; gap: 2rem; }
+    nav ul a { text-decoration: none; color: var(--text); font-size: .95rem; font-weight: 500; }
+    nav ul a:hover { color: var(--blue); }
+    .btn { padding: .55rem 1.3rem; border-radius: 6px; font-weight: 600; font-size: .9rem; cursor: pointer; border: none; }
+    .btn-primary { background: var(--blue); color: var(--white); }
+    .btn-primary:hover { background: var(--blue-dk); }
+    .btn-outline { background: transparent; color: var(--blue); border: 2px solid var(--blue); }
+    .btn-outline:hover { background: var(--light); }
+
+    /* ── HERO ── */
+    .hero {
+      display: flex; align-items: center; gap: 4rem;
+      padding: 80px 5% 80px;
+      background: linear-gradient(135deg, #e8f1ff 0%, #f5fbff 60%, #e0f7fa 100%);
+    }
+    .hero-copy { flex: 1; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,102,204,.1); color: var(--blue);
+      padding: .3rem .9rem; border-radius: 20px; font-size: .82rem; font-weight: 600;
+      margin-bottom: 1.2rem;
+    }
+    .hero-badge::before { content: '●'; font-size: .55rem; }
+    h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; margin-bottom: 1rem; }
+    h1 span { color: var(--blue); }
+    .hero-sub { color: var(--muted); font-size: 1.1rem; line-height: 1.7; margin-bottom: 2rem; max-width: 520px; }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .hero-stats { display: flex; gap: 2.5rem; margin-top: 2.8rem; }
+    .stat-val { font-size: 1.8rem; font-weight: 800; color: var(--blue); }
+    .stat-lbl { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+    .hero-visual { flex: 1; display: flex; justify-content: center; }
+    .dashboard-card {
+      background: var(--white); border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,102,204,.15);
+      padding: 24px; width: 100%; max-width: 420px;
+    }
+    .dc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .dc-title { font-weight: 700; font-size: 1rem; }
+    .dc-badge { background: #e8f5e9; color: #2e7d32; font-size: .75rem; font-weight: 700; padding: .2rem .6rem; border-radius: 20px; }
+    .vitals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .vital {
+      background: var(--light); border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .vital-label { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .vital-val { font-size: 1.4rem; font-weight: 800; color: var(--text); }
+    .vital-val span { font-size: .75rem; font-weight: 500; color: var(--muted); }
+    .vital-trend { font-size: .72rem; }
+    .up { color: #2e7d32; } .down { color: #c62828; } .ok { color: var(--teal); }
+    .ecg-line {
+      height: 60px; background: var(--light); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .ecg-line svg { width: 100%; }
+
+    /* ── SECTION SHARED ── */
+    section { padding: 80px 5%; }
+    .section-label { font-size: .82rem; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: .1em; margin-bottom: .5rem; }
+    h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); margin-bottom: 1rem; }
+    .section-sub { color: var(--muted); font-size: 1rem; line-height: 1.7; max-width: 600px; }
+
+    /* ── FEATURES ── */
+    .features { background: var(--white); }
+    .features-head { text-align: center; margin-bottom: 3rem; }
+    .features-head .section-sub { margin: 0 auto; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+    .card {
+      border: 1.5px solid #e4eaf5; border-radius: 16px; padding: 28px;
+      transition: box-shadow .2s, transform .2s;
+    }
+    .card:hover { box-shadow: 0 10px 40px rgba(0,102,204,.1); transform: translateY(-4px); }
+    .card-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1rem; font-size: 1.4rem;
+    }
+    .card h3 { font-size: 1.05rem; margin-bottom: .5rem; }
+    .card p { font-size: .9rem; color: var(--muted); line-height: 1.6; }
+    .ic-blue  { background: #dbeafe; }
+    .ic-teal  { background: #ccf2f9; }
+    .ic-green { background: #dcfce7; }
+    .ic-purple{ background: #ede9fe; }
+
+    /* ── HOW IT WORKS ── */
+    .how { background: var(--light); }
+    .how-inner { display: flex; gap: 4rem; align-items: center; flex-wrap: wrap; }
+    .how-steps { flex: 1; display: flex; flex-direction: column; gap: 1.5rem; }
+    .step { display: flex; gap: 1rem; align-items: flex-start; }
+    .step-num {
+      min-width: 40px; height: 40px; border-radius: 50%;
+      background: var(--blue); color: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .95rem; flex-shrink: 0;
+    }
+    .step h4 { font-size: 1rem; margin-bottom: .3rem; }
+    .step p { font-size: .88rem; color: var(--muted); line-height: 1.6; }
+    .how-img { flex: 1; min-width: 260px; }
+    .device-mock {
+      background: var(--white); border-radius: 24px;
+      box-shadow: 0 16px 50px rgba(0,102,204,.12);
+      padding: 20px; max-width: 360px; margin: 0 auto;
+    }
+    .alert-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px; border-radius: 10px; margin-bottom: 10px; font-size: .88rem;
+    }
+    .alert-row.warn { background: #fff8e1; }
+    .alert-row.info { background: #e8f1ff; }
+    .alert-row.good { background: #e8f5e9; }
+    .alert-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .dot-warn { background: #f59e0b; }
+    .dot-info { background: var(--blue); }
+    .dot-good { background: #22c55e; }
+
+    /* ── PLANS ── */
+    .plans { background: var(--white); text-align: center; }
+    .plans h2 { margin-bottom: .5rem; }
+    .plans .section-sub { margin: 0 auto 3rem; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; max-width: 900px; margin: 0 auto; }
+    .plan-card { border: 1.5px solid #e4eaf5; border-radius: 20px; padding: 32px 28px; text-align: left; }
+    .plan-card.featured { border-color: var(--blue); box-shadow: 0 10px 40px rgba(0,102,204,.15); }
+    .plan-badge { display: inline-block; background: var(--blue); color: var(--white); font-size: .72rem; font-weight: 700; padding: .2rem .7rem; border-radius: 20px; margin-bottom: .8rem; }
+    .plan-name { font-size: 1.1rem; font-weight: 700; margin-bottom: .3rem; }
+    .plan-price { font-size: 2rem; font-weight: 800; color: var(--blue); }
+    .plan-price sup { font-size: 1rem; vertical-align: top; margin-top: .4rem; display: inline-block; }
+    .plan-price sub { font-size: .85rem; font-weight: 400; color: var(--muted); }
+    .plan-desc { font-size: .85rem; color: var(--muted); margin: .6rem 0 1.2rem; }
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1.8rem; }
+    .plan-features li { font-size: .88rem; display: flex; align-items: center; gap: .5rem; }
+    .plan-features li::before { content: '✓'; color: var(--teal); font-weight: 800; }
+
+    /* ── CTA ── */
+    .cta-band {
+      background: linear-gradient(135deg, var(--blue) 0%, #0050a0 50%, #003d7a 100%);
+      color: var(--white); text-align: center; padding: 80px 5%;
+    }
+    .cta-band h2 { color: var(--white); margin-bottom: .8rem; }
+    .cta-band p { color: rgba(255,255,255,.8); margin-bottom: 2rem; font-size: 1.05rem; }
+    .btn-white { background: var(--white); color: var(--blue); padding: .75rem 2rem; font-size: 1rem; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
+    .btn-white:hover { background: var(--light); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #0d1b33; color: rgba(255,255,255,.6);
+      padding: 48px 5% 28px;
+    }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem; margin-bottom: 2.5rem; }
+    .footer-brand .logo-text { color: var(--white); }
+    .footer-brand p { font-size: .88rem; margin-top: .8rem; line-height: 1.6; max-width: 240px; }
+    .footer-col h4 { color: var(--white); font-size: .9rem; margin-bottom .8rem; margin-bottom: .8rem; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .5rem; }
+    .footer-col ul li a { text-decoration: none; color: rgba(255,255,255,.6); font-size: .88rem; }
+    .footer-col ul li a:hover { color: var(--white); }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,.1); padding-top: 1.2rem; font-size: .82rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+    .certifications { display: flex; gap: 1rem; }
+    .cert-badge { background: rgba(255,255,255,.08); padding: .25rem .7rem; border-radius: 6px; font-size: .75rem; color: rgba(255,255,255,.7); }
+
+    @media (max-width: 768px) {
+      .hero { flex-direction: column; padding: 48px 5%; }
+      .hero-visual { width: 100%; }
+      .how-inner { flex-direction: column; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm1 14h-2v-5H9l3-6 3 6h-2v5z"/></svg>
+    </div>
+    <span class="logo-text">Medi<span>Core</span></span>
+  </a>
+  <ul>
+    <li><a href="#">Products</a></li>
+    <li><a href="#">Solutions</a></li>
+    <li><a href="#">Clinical</a></li>
+    <li><a href="#">About</a></li>
+  </ul>
+  <div style="display:flex;gap:.75rem">
+    <button class="btn btn-outline">Sign In</button>
+    <button class="btn btn-primary">Request Demo</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-copy">
+    <div class="hero-badge">FDA 510(k) Cleared Platform</div>
+    <h1>AI-Powered Patient<br><span>Monitoring & Care</span></h1>
+    <p class="hero-sub">Real-time vitals tracking, predictive analytics, and intelligent alerts — giving clinicians the insight they need at the point of care.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" style="padding:.75rem 1.8rem;font-size:1rem">Request a Demo</button>
+      <button class="btn btn-outline" style="padding:.75rem 1.8rem;font-size:1rem">View Clinical Data</button>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-val">99.97%</div><div class="stat-lbl">Uptime SLA</div></div>
+      <div><div class="stat-val">2.4M+</div><div class="stat-lbl">Patient Hours Monitored</div></div>
+      <div><div class="stat-val">340+</div><div class="stat-lbl">Partner Hospitals</div></div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="dashboard-card">
+      <div class="dc-header">
+        <span class="dc-title">Patient Dashboard — Room 412</span>
+        <span class="dc-badge">● Live</span>
+      </div>
+      <div class="vitals">
+        <div class="vital">
+          <span class="vital-label">Heart Rate</span>
+          <span class="vital-val">74 <span>bpm</span></span>
+          <span class="vital-trend ok">▲ Normal</span>
+        </div>
+        <div class="vital">
+          <span class="vital-label">Blood Pressure</span>
+          <span class="vital-val">122<span>/80</span></span>
+          <span class="vital-trend ok">▲ Normal</span>
+        </div>
+        <div class="vital">
+          <span class="vital-label">SpO₂</span>
+          <span class="vital-val">98 <span>%</span></span>
+          <span class="vital-trend ok">▲ Normal</span>
+        </div>
+        <div class="vital">
+          <span class="vital-label">Temperature</span>
+          <span class="vital-val">37.2<span>°C</span></span>
+          <span class="vital-trend up">▲ +0.3°</span>
+        </div>
+      </div>
+      <div class="ecg-line">
+        <svg viewBox="0 0 400 60" xmlns="http://www.w3.org/2000/svg">
+          <polyline points="0,30 40,30 50,30 55,10 60,50 65,30 80,30 120,30 130,30 135,10 140,50 145,30 160,30 200,30 210,30 215,10 220,50 225,30 240,30 280,30 290,30 295,10 300,50 305,30 320,30 360,30 370,30 375,10 380,50 385,30 400,30"
+                fill="none" stroke="#0066cc" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="features-head">
+    <div class="section-label">Platform Features</div>
+    <h2>Everything Your Care Team Needs</h2>
+    <p class="section-sub">Built on a HIPAA-compliant cloud foundation with enterprise-grade security and seamless EHR integration.</p>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon ic-blue">🫀</div>
+      <h3>Continuous Vitals Monitoring</h3>
+      <p>Non-invasive sensors stream data every 15 seconds. Instant alerts when readings leave configured safe ranges.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ic-teal">🧠</div>
+      <h3>Predictive AI Analytics</h3>
+      <p>Machine-learning models trained on 50 M+ patient records flag deterioration up to 6 hours before clinical onset.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ic-green">🔗</div>
+      <h3>EHR Integration</h3>
+      <p>HL7 FHIR-compliant connectors for Epic, Cerner, and Oracle Health. Zero-friction deployment alongside existing workflows.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ic-purple">🔒</div>
+      <h3>Enterprise Security</h3>
+      <p>SOC 2 Type II certified. End-to-end encryption, role-based access, and full audit trail for every data interaction.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how">
+  <div class="how-inner">
+    <div>
+      <div class="section-label">How It Works</div>
+      <h2>From Sensor to<br>Clinical Decision</h2>
+      <p class="section-sub" style="margin-bottom:2.5rem">Our edge-to-cloud pipeline processes raw biometric data in under 200 ms — so nothing is ever missed.</p>
+      <div class="how-steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <h4>Attach &amp; Activate</h4>
+            <p>Wireless sensors auto-pair to a patient's bed unit. Setup takes under 90 seconds with no manual calibration.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <h4>Stream &amp; Analyze</h4>
+            <p>Data flows to our HIPAA-compliant edge node, where AI models run inference in real time.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <h4>Alert &amp; Act</h4>
+            <p>Clinicians receive prioritized smart alerts — on mobile, desktop, or nurse-call system — with one-tap acknowledgment.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="how-img">
+      <div class="device-mock">
+        <div style="font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px">Smart Alert Feed</div>
+        <div class="alert-row warn">
+          <div class="alert-dot dot-warn"></div>
+          <div><strong>Room 208</strong> — Respiratory rate elevated (22 br/min)</div>
+        </div>
+        <div class="alert-row info">
+          <div class="alert-dot dot-info"></div>
+          <div><strong>Room 315</strong> — Scheduled medication window in 10 min</div>
+        </div>
+        <div class="alert-row good">
+          <div class="alert-dot dot-good"></div>
+          <div><strong>Room 412</strong> — All vitals within normal range</div>
+        </div>
+        <div class="alert-row info">
+          <div class="alert-dot dot-info"></div>
+          <div><strong>Room 107</strong> — Post-op check due in 30 min</div>
+        </div>
+        <div style="margin-top:14px;padding:14px;background:var(--light);border-radius:10px;font-size:.82rem;color:var(--muted)">
+          <strong style="color:var(--text)">AI Insight:</strong> Patient in 208 shows early-stage deterioration pattern consistent with sepsis precursor. Recommend clinical review.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="plans">
+  <div class="section-label">Pricing</div>
+  <h2>Plans for Every Facility</h2>
+  <p class="section-sub">Transparent, per-bed pricing. No hidden integration fees. Cancel anytime.</p>
+  <div class="pricing-grid">
+    <div class="plan-card">
+      <div class="plan-name">Clinic</div>
+      <div class="plan-price"><sup>$</sup>18<sub>/bed/mo</sub></div>
+      <p class="plan-desc">For small outpatient clinics and specialty practices.</p>
+      <ul class="plan-features">
+        <li>Up to 25 monitored beds</li>
+        <li>Core vitals dashboard</li>
+        <li>Email &amp; SMS alerts</li>
+        <li>Standard EHR connector</li>
+        <li>8×5 support</li>
+      </ul>
+      <button class="btn btn-outline" style="width:100%">Get Started</button>
+    </div>
+    <div class="plan-card featured">
+      <div class="plan-badge">Most Popular</div>
+      <div class="plan-name">Hospital</div>
+      <div class="plan-price"><sup>$</sup>42<sub>/bed/mo</sub></div>
+      <p class="plan-desc">For mid-size hospitals with ICU and general wards.</p>
+      <ul class="plan-features">
+        <li>Unlimited monitored beds</li>
+        <li>AI predictive alerts</li>
+        <li>Mobile app for clinicians</li>
+        <li>Full EHR integration</li>
+        <li>24×7 priority support</li>
+      </ul>
+      <button class="btn btn-primary" style="width:100%">Request Demo</button>
+    </div>
+    <div class="plan-card">
+      <div class="plan-name">Enterprise</div>
+      <div class="plan-price" style="font-size:1.5rem;padding-top:.3rem">Custom</div>
+      <p class="plan-desc">For health systems, IDNs, and multi-site networks.</p>
+      <ul class="plan-features">
+        <li>Custom SLA &amp; uptime</li>
+        <li>Dedicated cloud tenancy</li>
+        <li>Custom AI model training</li>
+        <li>On-prem deployment option</li>
+        <li>Dedicated success team</li>
+      </ul>
+      <button class="btn btn-outline" style="width:100%">Contact Sales</button>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<div class="cta-band">
+  <div class="section-label" style="color:rgba(255,255,255,.7)">Ready to Transform Care?</div>
+  <h2>See MediCore in Action</h2>
+  <p>Join 340+ hospitals already improving outcomes with real-time intelligence.</p>
+  <button class="btn-white">Schedule a Live Demo →</button>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a class="logo" href="#" style="text-decoration:none">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" style="fill:white;width:22px"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm1 14h-2v-5H9l3-6 3 6h-2v5z"/></svg>
+        </div>
+        <span class="logo-text">Medi<span>Core</span></span>
+      </a>
+      <p>Building the future of connected patient care — one hospital at a time.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="#">Monitoring Platform</a></li>
+        <li><a href="#">AI Analytics</a></li>
+        <li><a href="#">Integrations</a></li>
+        <li><a href="#">Security</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <ul>
+        <li><a href="#">Clinical Studies</a></li>
+        <li><a href="#">Documentation</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Support</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 MediCore Technologies, Inc. All rights reserved.</span>
+    <div class="certifications">
+      <span class="cert-badge">FDA 510(k)</span>
+      <span class="cert-badge">HIPAA</span>
+      <span class="cert-badge">SOC 2</span>
+      <span class="cert-badge">ISO 13485</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
